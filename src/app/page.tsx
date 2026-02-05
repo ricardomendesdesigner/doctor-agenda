@@ -1,9 +1,9 @@
-import React from 'react'
+import { Button } from "@/components/ui/button";
+
 
 const Home = () => {
-  return (
-    <div className='flex items-center  text-red-500 font-bold text-2xl'>Hello World</div>
-  )
+
+  return <Button>Botão</Button>
 }
 
-export default Home
+export default Home;
