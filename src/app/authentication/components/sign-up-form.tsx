@@ -1,6 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import z from "zod";
 
@@ -8,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { authClient } from "@/lib/auth-clients";
 
 
 const registerSchema = z.object({
@@ -21,7 +24,7 @@ const registerSchema = z.object({
 });
 
 const SignUpForm = () => {
-
+    const router = useRouter()
     const form = useForm<z.infer<typeof registerSchema>>({
         resolver: zodResolver(registerSchema),
         defaultValues: {
@@ -31,9 +34,21 @@ const SignUpForm = () => {
         },
     });
 
-    function onSubmit(values: z.infer<typeof registerSchema>) {
-        console.log(values)
-    }
+    async function onSubmit(values: z.infer<typeof registerSchema>) {
+        await authClient.signUp.email({
+            email: values.email,
+            password: values.password,
+            name: values.name,
+
+        },
+            {
+                onSuccess: () => {
+                    router.push("/dashboard");
+                },
+            },
+        );
+
+    };
 
     return (
         <Card>
@@ -90,7 +105,17 @@ const SignUpForm = () => {
                         />
                     </CardContent>
                     <CardFooter>
-                        <Button type="submit" className="w-full">Criar conta</Button>
+                        <Button
+                            type="submit"
+                            className="w-full"
+                            disabled={form.formState.isSubmitting}>
+                            {form.formState.isSubmitting ? (
+                                <Loader2 className="mr-4 h-4 w-4 animate-spin" />
+                            ) : (
+                                "Criar conta"
+                            )}
+
+                        </Button>
                     </CardFooter>
                 </form>
             </Form>
